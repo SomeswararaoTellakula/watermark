@@ -1,0 +1,60 @@
+noise_layers:
+  - SimSwap
+  - StarGAN
+  - UniFace
+  - CSCS
+  - FSRT
+  - LDM
+  - Ordinary
+
+training:
+  seed: 1337
+  steps: 151200
+  batch_size: 16
+  image_size: 128
+  message_length: 30
+  save_every: 2000
+  keep_last: 3
+  keep_every: 25000
+  log_every: 20
+  eval_every: 5000
+  val_size: 64
+  learning_rate: 1.0e-4
+  weight_decay: 1.0e-5
+  threshold: 400
+  out_dir: DiffMark-main/results
+  data_dir: DiffMark-main/data/128
+
+model:
+  attention_resolutions: "16,8"
+  embedding_dim: 256
+  num_channels: 32
+  num_heads: 4
+  num_res_blocks: 1
+  learn_sigma: true
+  use_scale_shift_norm: true
+  rescale_timesteps: false
+  timestep_respacing: ""
+
+autoencoder:
+  target: noise_layers.ldm.models.autoencoder.VQModelInterface
+  params:
+    embed_dim: 3
+    n_embed: 8192
+    ckpt_path: noise_layers/ldm/models/checkpoints/vq-f4/model.ckpt
+    ddconfig:
+      double_z: false
+      z_channels: 3
+      resolution: 256
+      in_channels: 3
+      out_ch: 3
+      ch: 128
+      ch_mult:
+      - 1
+      - 2
+      - 4
+      num_res_blocks: 2
+      attn_resolutions: []
+      dropout: 0.0
+    lossconfig:
+      target: torch.nn.Identity
